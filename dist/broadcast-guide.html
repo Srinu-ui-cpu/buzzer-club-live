@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100f21">
+  <title>Broadcast setup and source checks · Buzzer Club Live</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="guide">
+    <a href="./">Back to Buzzer Club</a>
+    <h1>Broadcast setup and source checks</h1>
+    <p>Buzzer Club is an original continuous quiz. It uses a shared UTC clock to open a new question every 45 seconds. It has no 48-hour stop. The 48-hour window covers question repeats.</p>
+
+    <h2>Run an around-the-clock broadcast</h2>
+    <ol>
+      <li>Open the quiz on a desktop browser with automatic time synchronization. Select <strong>Enable sound</strong>, then <strong>Broadcast view</strong>. In Broadcast view, click the stage to reveal controls, press M to toggle audio, or press Escape to return to the studio.</li>
+      <li>Use the 16:9 stage as your video source. Capture the browser window and its audio in OBS, or open <a href="./?broadcast=1">the direct broadcast view</a> in an OBS Browser Source and use Interact to enable sound. Leave your computer and OBS running, keep a window-captured browser visible and unminimized, and check a preview before going live. <a href="https://obsproject.com/kb/quick-start-guide">OBS quick start</a> · <a href="https://obsproject.com/kb/browser-source">Browser Source</a></li>
+      <li>Paste your <a href="./?play=1">play-along link</a> in the livestream description. Viewers on the site can pick an answer and keep their own points and streaks. If YouTube shows an earlier round or more time on the same round, adjust <strong>Stream delay</strong> in the play-along view until it matches the video. Viewers can also type A, B, C, or D in chat. Personal scores stay in each viewer’s browser.</li>
+      <li>For a qualifying public replay, use separate public broadcasts shorter than 12 hours, such as three eight-hour blocks per day. The quiz clock can keep running between OBS sessions. YouTube may skip archiving a longer stream. Public watch-hour eligibility excludes unlisted, deleted, and unarchived livestreams. <a href="https://support.google.com/youtube/answer/6247592">Live archives</a> · <a href="https://support.google.com/youtube/answer/72851">Watch-hour rules</a></li>
+    </ol>
+
+    <h2>What keeps the questions fresh</h2>
+    <p>The show uses original question wording, timed hints, and worked answer reveals. The schedule mixes visual rotation, word codes, score corrections, timing, geography, science, number logic, and general knowledge. The 9,788-question catalog takes 122 hours and 21 minutes to cycle at 45 seconds per round. Refreshing the site rejoins the question already in progress. The 48-hour no-repeat window applies throughout continuous playback.</p>
+    <p>Pip and Dot are original animated hosts. Their poses, expressions, and reactions change during the countdown and reveal. The set was AI-generated for this show. The original sound cues are synthesized in the browser, using no music track or paid API.</p>
+
+    <h2>Trivia endpoint checks · December 4, 2026</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Source</th><th scope="col">Endpoint check</th><th scope="col">Commercial use</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">jService</th><td>The supplied <code>/api/clues?category=2448&amp;limit=20</code> request failed. The maintainer confirms the service shut down.</td><td>Its data came from J! Archive. The code license does not establish commercial rights to the clues. J! Archive prohibits scraping, republication, and monetization. <a href="https://github.com/sottenad/jService">Maintainer</a> · <a href="https://j-archive.com/">Archive terms</a></td></tr>
+          <tr><th scope="row">Cluebase</th><td>The Heroku site and a clue request returned HTTP 404. The documented alternate host failed DNS.</td><td>The maintainer says the clues were scraped from J! Archive. I found no independent license granting commercial use of the show’s clue text. <a href="https://cluebase.readthedocs.io/en/latest/">Maintainer docs</a></td></tr>
+          <tr><th scope="row">Open Trivia DB</th><td><code>/api.php?amount=1&amp;type=multiple</code> returned HTTP 200, API result code 0, and a multiple-choice question.</td><td>CC BY-SA 4.0 permits commercial use with attribution, license information, and indication of changes. Adapted material has share-alike requirements. <a href="https://opentdb.com/api_config.php">Provider terms</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td></tr>
+          <tr><th scope="row">The Trivia API</th><td><code>/v2/questions?limit=1</code> returned HTTP 200 and a question.</td><td>The free license is CC BY-NC 4.0 for non-commercial uses. The provider offers a separate paid commercial license. <a href="https://the-trivia-api.com/docs/">Provider terms</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The shipped quiz uses its own catalog. None of the four question APIs supplies content to the broadcast.</p>
+
+    <h2>YouTube Partner Program</h2>
+    <p>YouTube reviews the channel and the finished broadcasts. Its policies reward original entertainment and can reject mass-produced, interchangeable or minimally changed content, even when the source is licensed. The quiz includes active play, several different ways to reason, original characters, and explanations. A channel review still determines its eligibility. <a href="https://support.google.com/youtube/answer/1311392?hl=en">Channel monetization policies</a> · <a href="https://support.google.com/youtube/answer/2490020">Commercial rights</a></p>
+    <p>Keep stream titles and audience settings accurate. Describe any AI-assisted artwork honestly. Use your own audio or tracks licensed for your use if you add background music. Some YouTube Audio Library tracks require attribution. <a href="https://support.google.com/youtube/answer/14328491">AI disclosure</a> · <a href="https://support.google.com/youtube/answer/3376882">YouTube Audio Library</a></p>
+  </main>
+</body>
+</html>

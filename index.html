@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100f21">
+  <meta name="description" content="Play a new trivia round every 45 seconds or adjust the quiz to match a delayed broadcast.">
+  <title>Buzzer Club Live</title>
+  <link rel="icon" href="assets/stage.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body>
+  <header class="masthead studio-only">
+    <a class="wordmark" href="./"><span class="brand-mark" aria-hidden="true">✦</span> Buzzer Club</a>
+    <div class="tools">
+      <button type="button" class="control" id="audio" aria-pressed="false">Enable sound</button>
+      <button type="button" class="control primary" id="broadcast">Broadcast view</button>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro studio-only">
+      <div><h1>Play along live<span>.</span></h1><p>A new question every 45 seconds. Same clock for everyone.</p></div>
+      <div class="live-badge"><span aria-hidden="true"></span> ROUND IN PROGRESS</div>
+    </div>
+    <div class="layout">
+      <section id="stage" class="stage" aria-label="Live quiz round" tabindex="-1">
+        <canvas id="hosts" width="1280" height="720" aria-hidden="true"></canvas>
+        <div class="broadcast-bars" aria-hidden="true"><span>BUZZER CLUB<span> LIVE</span></span><span>●  ALWAYS ON</span></div>
+        <div class="board" id="board">
+          <div class="board-head">
+            <div class="category" id="category">Live quiz</div>
+            <div class="timer-group">
+              <span class="timer-label" id="timer-label">TIME LEFT</span>
+              <output class="timer" id="timer" aria-live="off">00</output>
+            </div>
+          </div>
+          <div class="time-rail" aria-hidden="true"><div id="progress"></div></div>
+          <div class="question-body">
+            <h2 id="question">Getting the next question ready…</h2>
+            <div class="artwork" id="detail" hidden></div>
+            <div class="answers" id="answers" aria-label="Choose an answer"></div>
+          </div>
+          <div class="round-footer" aria-live="polite"><span id="clue-label">PLAY LIVE</span><p id="explanation">Answer on the site or type A, B, C, or D in stream chat.</p></div>
+        </div>
+        <div class="stage-bottom"><span>Vote A, B, C or D in chat</span><span id="round-number"></span></div>
+        <div class="stage-commands" id="stage-commands" hidden>
+          <button type="button" class="control" id="stage-audio" aria-pressed="false">Enable sound</button>
+          <button type="button" class="control" id="exit">Studio view</button>
+        </div>
+      </section>
+      <aside class="sidebar studio-only" aria-label="Your quiz score and tools">
+        <section class="side-card">
+          <h2>Your score</h2>
+          <div class="score"><strong id="score">0</strong><span>PTS</span></div>
+          <dl class="score-stats"><div><dt>Correct streak</dt><dd id="streak">0</dd></div><div><dt>Best streak</dt><dd id="best">0</dd></div></dl>
+          <p class="pick-status" id="pick-status" role="status">Choose an answer to play along.</p>
+        </section>
+        <section class="side-card play-card">
+          <h2>Invite a player</h2>
+          <p>Share the play link. Friends see your question and can keep their own score.</p>
+          <button type="button" class="control wide" id="share">Copy play link</button>
+          <p class="feedback" id="share-feedback" role="status" hidden></p>
+        </section>
+        <section class="side-card sync-card" id="viewer-sync" hidden>
+          <h2>Sync to a video stream</h2>
+          <label for="viewer-delay">Stream delay in seconds</label>
+          <input id="viewer-delay" type="number" inputmode="numeric" min="0" max="90" step="1" value="0">
+          <p>When your quiz timer runs ahead of the video, increase this value until the two timers match.</p>
+        </section>
+        <a class="guide-link" href="broadcast-guide.html">Broadcast setup and source checks</a>
+      </aside>
+    </div>
+  </main>
+  <noscript>JavaScript runs the live quiz and its timer.</noscript>
+</body>
+</html>

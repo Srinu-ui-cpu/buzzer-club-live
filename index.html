@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100f21">
-  <meta name="description" content="Play a new trivia round every 45 seconds or adjust the quiz to match a delayed broadcast.">
+  <meta name="theme-color" content="#0b1720">
+  <meta name="description" content="Daniel asks. You get ten seconds. Maya explains the answer. Play along with Buzzer Club Live.">
   <title>Buzzer Club Live</title>
-  <link rel="icon" href="assets/stage.jpg" type="image/jpeg">
+  <link rel="icon" href="assets/hosts.jpg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,21 +15,22 @@
 </head>
 <body>
   <header class="masthead studio-only">
-    <a class="wordmark" href="./"><span class="brand-mark" aria-hidden="true">✦</span> Buzzer Club</a>
+    <a class="wordmark" href="./"><span class="brand-mark" id="brand-mark" aria-hidden="true">BC</span> Buzzer Club</a>
     <div class="tools">
-      <button type="button" class="control" id="audio" aria-pressed="false">Enable sound</button>
+      <button type="button" class="control" id="audio" aria-pressed="false">Enable voices &amp; sound</button>
       <button type="button" class="control primary" id="broadcast">Broadcast view</button>
     </div>
   </header>
   <main class="shell">
     <div class="intro studio-only">
-      <div><h1>Play along live<span>.</span></h1><p>A new question every 45 seconds. Same clock for everyone.</p></div>
-      <div class="live-badge"><span aria-hidden="true"></span> ROUND IN PROGRESS</div>
+      <div><h1>Ten seconds to guess<span>.</span></h1><p>Daniel asks the question. Maya explains the answer.</p></div>
+      <div class="live-badge" id="audio-status" role="status" hidden></div>
     </div>
     <div class="layout">
       <section id="stage" class="stage" aria-label="Live quiz round" tabindex="-1">
-        <canvas id="hosts" width="1280" height="720" aria-hidden="true"></canvas>
-        <div class="broadcast-bars" aria-hidden="true"><span>BUZZER CLUB<span> LIVE</span></span><span>●  ALWAYS ON</span></div>
+        <canvas id="hosts" width="1536" height="864" aria-hidden="true"></canvas>
+        <div class="broadcast-bars" aria-hidden="true"><span>BUZZER CLUB<span> LIVE</span></span><span class="round-number" id="round-number"></span></div>
+        <div class="host-labels" aria-hidden="true"><span data-host="ask">Daniel</span><span data-host="reveal">Maya</span></div>
         <div class="board" id="board">
           <div class="board-head">
             <div class="category" id="category">Live quiz</div>
@@ -46,9 +47,10 @@
           </div>
           <div class="round-footer" aria-live="polite"><span id="clue-label">PLAY LIVE</span><p id="explanation">Answer on the site or type A, B, C, or D in stream chat.</p></div>
         </div>
-        <div class="stage-bottom"><span>Vote A, B, C or D in chat</span><span id="round-number"></span></div>
+        <div class="stage-bottom"><p id="caption" class="caption"><b id="caption-speaker"></b> <span id="caption-line"></span></p></div>
         <div class="stage-commands" id="stage-commands" hidden>
-          <button type="button" class="control" id="stage-audio" aria-pressed="false">Enable sound</button>
+          <span id="stage-audio-status" class="audio-status" role="status" hidden></span>
+          <button type="button" class="control" id="stage-audio" aria-pressed="false">Enable voices &amp; sound</button>
           <button type="button" class="control" id="exit">Studio view</button>
         </div>
       </section>

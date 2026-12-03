@@ -28,9 +28,39 @@ export function createSound() {
       }
       await context.resume();
       enabled = !enabled;
-      volume.gain.setValueAtTime(enabled ? .62 : 0, context.currentTime);
+      volume.gain.setValueAtTime(enabled ? .78 : 0, context.currentTime);
       if (enabled) note(640, 0, .18, .16);
       return enabled;
+    },
+    playVoice(samples, sampleRate, rate, onEnd) {
+      if (!enabled || context.state !== 'running') return undefined;
+      const buffer = context.createBuffer(1, samples.length, sampleRate);
+      buffer.copyToChannel(samples, 0);
+      const source = context.createBufferSource();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      const waveform = new Float32Array(analyser.fftSize);
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      source.connect(analyser).connect(volume);
+      let ended = false;
+      source.addEventListener('ended', () => {
+        ended = true;
+        source.disconnect();
+        analyser.disconnect();
+        onEnd();
+      }, { once: true });
+      source.start();
+      return {
+        duration: buffer.duration / rate,
+        level() {
+          analyser.getFloatTimeDomainData(waveform);
+          let squares = 0;
+          for (const value of waveform) squares += value * value;
+          return Math.min(1, Math.sqrt(squares / waveform.length) * 8.8);
+        },
+        stop() { if (!ended) source.stop(); },
+      };
     },
     cue(kind, seconds) {
       if (!enabled || context.state !== 'running') return;

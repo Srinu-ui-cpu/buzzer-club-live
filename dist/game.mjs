@@ -2,8 +2,8 @@ import { places, elements, words } from './facts.mjs';
 import { quickfire } from './quickfire.mjs';
 
 export const ROUND_MS = 45_000;
-export const REVEAL_MS = 31_000;
-export const HINT_MS = 17_000;
+export const ASK_MS = 13_000;
+export const REVEAL_MS = ASK_MS + 10_000;
 export const EPOCH = Date.UTC(2026, 0, 1);
 
 export function clockAt(now, delaySeconds = 0) {
@@ -12,9 +12,8 @@ export function clockAt(now, delaySeconds = 0) {
   return {
     round: Math.floor(elapsed / ROUND_MS),
     offset,
-    phase: offset < REVEAL_MS ? 'guess' : 'reveal',
-    hint: offset >= HINT_MS,
-    seconds: Math.ceil(Math.max(0, REVEAL_MS - offset) / 1000),
+    phase: offset < ASK_MS ? 'ask' : offset < REVEAL_MS ? 'guess' : 'reveal',
+    seconds: Math.min(10, Math.ceil(Math.max(0, REVEAL_MS - offset) / 1000)),
     next: Math.ceil((ROUND_MS - offset) / 1000),
   };
 }

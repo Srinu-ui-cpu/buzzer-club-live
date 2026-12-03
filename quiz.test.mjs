@@ -4,9 +4,63 @@ import test from 'node:test';
 
 const moduleUrl = new URL('./dist/game.mjs', import.meta.url);
 
+test('the question is open for ten seconds of countdown before the other host answers', async () => {
+  const { EPOCH, ASK_MS, REVEAL_MS, clockAt, gradeVote } = await import(moduleUrl);
+  assert.equal(REVEAL_MS - ASK_MS, 10_000);
+  assert.equal(clockAt(EPOCH + ASK_MS - 1).phase, 'ask');
+  assert.equal(clockAt(EPOCH + ASK_MS).phase, 'guess');
+  assert.equal(clockAt(EPOCH + ASK_MS).seconds, 10);
+  assert.equal(clockAt(EPOCH + REVEAL_MS - 1).seconds, 1);
+  assert.equal(clockAt(EPOCH + REVEAL_MS).phase, 'reveal');
+  assert.equal(gradeVote(0, 1, clockAt(EPOCH)), false);
+  assert.equal(gradeVote(0, 1, clockAt(EPOCH + ASK_MS)), true);
+});
+
+test('hosts read the question and explain its actual answer in spoken English', async () => {
+  const { hostLines, fitSpeech } = await import('./dist/dialogue.mjs');
+  const { CATALOG_SIZE, puzzleAt } = await import(moduleUrl);
+  for (let i = 0; i < CATALOG_SIZE; i++) {
+    const question = puzzleAt(i);
+    const { ask, reveal } = hostLines(question);
+    assert.ok(ask.text.includes(question.prompt), question.id);
+    assert.match(reveal.text, /^The answer is [ABCD][.,]/u, question.id);
+    assert.ok(reveal.text.length > 45, question.id);
+    assert.notEqual(ask.host, reveal.host);
+    assert.ok(!/×|\+/u.test(reveal.text), question.id);
+    if (question.kind === 'rotate') assert.doesNotMatch(reveal.text, /[01]{10}/u);
+  }
+  assert.equal(fitSpeech(5, 10), 1);
+  assert.equal(fitSpeech(14, 10), 1.4);
+  assert.equal(fitSpeech(0, 0), 1);
+});
+
+test('a voice model startup error leaves loading and enables the fallback', async () => {
+  const { createVoices } = await import('./dist/voices.mjs');
+  let instance;
+  class WorkerStub {
+    constructor() { instance = this; }
+    addEventListener() {}
+    terminate() { this.terminated = true; }
+  }
+  const priorWindow = globalThis.window;
+  const priorWorker = globalThis.Worker;
+  globalThis.window = {};
+  globalThis.Worker = WorkerStub;
+  try {
+    const messages = [];
+    createVoices({}, state => messages.push(state)).warm();
+    instance.onmessage({ data: { error: 'Model did not load' } });
+    assert.deepEqual(messages, ['loading', 'fallback']);
+    assert.equal(instance.terminated, true);
+  } finally {
+    globalThis.window = priorWindow;
+    globalThis.Worker = priorWorker;
+  }
+});
+
 test('the clock stays synchronized and locks answers at the reveal', async () => {
   assert.ok(existsSync(moduleUrl), 'The broadcast clock still needs to be implemented');
-  const { ROUND_MS, REVEAL_MS, EPOCH, clockAt, gradeVote } = await import(moduleUrl);
+  const { ROUND_MS, ASK_MS, REVEAL_MS, EPOCH, clockAt, gradeVote } = await import(moduleUrl);
   const start = EPOCH + ROUND_MS * 424242;
   for (const offset of [0, REVEAL_MS - 1000, REVEAL_MS, ROUND_MS - 1]) {
     assert.equal(clockAt(start + offset).round, 424242);
@@ -15,8 +69,8 @@ test('the clock stays synchronized and locks answers at the reveal', async () =>
   assert.equal(clockAt(start + REVEAL_MS).phase, 'reveal');
   assert.equal(clockAt(start + ROUND_MS).round, 424243);
   assert.equal(gradeVote(424242, 1, clockAt(start + REVEAL_MS)), false);
-  assert.equal(gradeVote(424241, 1, clockAt(start)), false);
-  assert.equal(gradeVote(424242, 1, clockAt(start)), true);
+  assert.equal(gradeVote(424241, 1, clockAt(start + ASK_MS)), false);
+  assert.equal(gradeVote(424242, 1, clockAt(start + ASK_MS)), true);
   assert.equal(clockAt(start + REVEAL_MS + 6000, 7).phase, 'guess');
   assert.equal(clockAt(start + REVEAL_MS + 6000, 6).phase, 'reveal');
 });

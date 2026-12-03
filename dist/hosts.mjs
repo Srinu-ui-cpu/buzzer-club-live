@@ -1,137 +1,113 @@
-import { REVEAL_MS } from './game.mjs';
+import { ASK_MS, REVEAL_MS } from './game.mjs';
 
-const pi = Math.PI;
-
-function pill(ctx, x, y, w, h, r, fill, stroke) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2.7;
-    ctx.stroke();
-  }
-}
-
-function ellipse(ctx, x, y, rx, ry, fill) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, 2 * pi);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-function streak(ctx, x, y, xx, yy, color, weight) {
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(xx, yy);
-  ctx.lineCap = 'round'; ctx.lineWidth = weight; ctx.strokeStyle = color; ctx.stroke();
-}
-
-function star(ctx, x, y, length, tint) {
-  ctx.beginPath();
-  ctx.moveTo(x, y - length);
-  ctx.quadraticCurveTo(x + length * .12, y - length * .15, x + length * .77, y);
-  ctx.quadraticCurveTo(x + length * .12, y + length * .15, x, y + length);
-  ctx.quadraticCurveTo(x - length * .12, y + length * .15, x - length * .77, y);
-  ctx.quadraticCurveTo(x - length * .12, y - length * .15, x, y - length);
-  ctx.fillStyle = tint; ctx.fill();
-}
-
-const cast = [
-  { name: 'PIP', x: 103, y: 468, body: '#ad94ff', edge: '#5d479b', light: '#efe6ff', dark: '#392768', glove: '#dcfa70', box: false },
-  { name: 'DOT', x: 1177, y: 473, body: '#ff9f78', edge: '#9b4b58', light: '#ffe1af', dark: '#65304a', glove: '#d7c3ff', box: true },
+const portraits = [
+  { role: 'ask', from: 0, to: 570, x: 258, y: 368, mouth: [255, 396, 33, 0], eyes: [[220, 294, 22, 7], [314, 301, 21, 7]], skin: '#ab6f54' },
+  { role: 'reveal', from: 970, to: 1536, x: 1290, y: 365, mouth: [1294, 427, 38, -.15], eyes: [[1233, 339, 22, 8], [1337, 324, 22, 8]], skin: '#895239' },
 ];
 
-function host(ctx, actor, index, time, clock, reduced) {
-  const reveal = clock?.phase === 'reveal';
-  const urgency = clock?.phase === 'guess' && clock.seconds <= 5;
-  const seconds = time / 1000;
-  const sway = reduced ? 0 : Math.sin(seconds * 3.8 + index * 1.4);
-  const revealTime = reveal ? Math.max(0, (clock.offset - REVEAL_MS) / 1000) : Infinity;
-  const pop = reduced || revealTime > .8 ? 0 : Math.sin(pi * revealTime / .8);
-  const anticipation = reduced || !urgency ? 0 : Math.max(0, 1 - (REVEAL_MS - clock.offset) / 470);
-  const glance = reveal ? -index + .5 : index === 0 ? 1.7 : -1.7;
-  const blink = !reduced && (seconds + index * 1.6) % 4.5 > 4.35;
-
-  ellipse(ctx, actor.x, 599, 84 - pop * 13, 17, '#07061495');
-  ctx.save();
-  ctx.translate(actor.x, actor.y - sway * 6 - pop * 24);
-  ctx.rotate(sway * (urgency ? .085 : .038) + pop * (index ? .1 : -.1));
-  ctx.scale(1 + .08 * anticipation - .045 * pop, 1 - .13 * anticipation + .11 * pop);
-  const wave = reveal ? -27 - pop * 26 : urgency ? sway * 9 : sway * 4;
-  const waveSign = index ? -1 : 1;
-  streak(ctx, -48, 45, -75, 62 + wave * (waveSign < 0 ? 1 : .17), actor.edge, 16);
-  streak(ctx, 48, 45, 75, 62 + wave * (waveSign > 0 ? 1 : .17), actor.edge, 16);
-  ellipse(ctx, -75, 62 + wave * (waveSign < 0 ? 1 : .17), 12, 11, actor.glove);
-  ellipse(ctx, 75, 62 + wave * (waveSign > 0 ? 1 : .17), 12, 11, actor.glove);
-  pill(ctx, -35, 73, 21, 39, 8, actor.edge);
-  pill(ctx, 13, 73, 21, 39, 8, actor.edge);
-  pill(ctx, -47, 97, 39, 20, 9, actor.body, actor.edge);
-  pill(ctx, 9, 97, 39, 20, 9, actor.body, actor.edge);
-  pill(ctx, -54, 22, 108, 68, 24, actor.body, actor.edge);
-  star(ctx, 0, 65, 12, actor.light);
-
-  if (!actor.box) {
-    ctx.save();
-    ctx.rotate(-.20 + sway * .04);
-    pill(ctx, -49, -79, 22, 39, 9, actor.body, actor.edge);
-    ctx.restore();
-    ctx.save();
-    ctx.rotate(.34 - sway * .04);
-    pill(ctx, 27, -79, 22, 39, 9, actor.body, actor.edge);
-    ctx.restore();
-  } else {
-    streak(ctx, 23, -46, 36 + sway * 4, -77, actor.edge, 8);
-    ellipse(ctx, 36 + sway * 4, -79, 10, 10, actor.glove);
-    ellipse(ctx, 36 + sway * 4, -81, 3, 3, actor.light);
+function blink(context, eyes, skin, amount) {
+  if (amount < .1) return;
+  for (const [x, y, width, height] of eyes) {
+    context.fillStyle = skin;
+    context.globalAlpha = amount * .95;
+    context.beginPath();
+    context.ellipse(x, y - height / 3, width, height * amount, -.06, 0, Math.PI * 2);
+    context.fill();
+    if (amount < .72) continue;
+    context.strokeStyle = '#34211e';
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.moveTo(x - width * .92, y + height * .38);
+    context.quadraticCurveTo(x, y + height * 1.15, x + width * .92, y + height * .18);
+    context.stroke();
   }
-
-  const finish = ctx.createLinearGradient(0, -55, 0, 51);
-  finish.addColorStop(0, actor.light); finish.addColorStop(.31, actor.body); finish.addColorStop(1, actor.edge);
-  pill(ctx, -66, -49, 132, 95, actor.box ? 25 : 45, finish, actor.edge);
-  pill(ctx, -53, -34, 106, 62, actor.box ? 16 : 30, actor.dark);
-  pill(ctx, -50, -32, 100, 55, actor.box ? 14 : 26, '#211c36');
-  if (blink) {
-    streak(ctx, -29, -7, -10, -7, actor.light, 3.5);
-    streak(ctx, 10, -7, 29, -7, actor.light, 3.5);
-  } else {
-    for (const x of [-20, 20]) {
-      ellipse(ctx, x + glance, -7, 10, reveal ? 12 : 10 - (urgency ? 2 : 0), actor.light);
-      ellipse(ctx, x + glance * 2, -7, 4, reveal ? 6 : 5, actor.dark);
-      ellipse(ctx, x + glance * 2 + 1, -9, 1.4, 1.4, '#fff');
-    }
-  }
-  if (reveal) ellipse(ctx, 0, 11, 7, 5 + pop * 5, actor.light);
-  else {
-    ctx.beginPath(); ctx.moveTo(-8, 10); ctx.quadraticCurveTo(0, 19 + sway, 8, 10);
-    ctx.strokeStyle = actor.light; ctx.lineWidth = 2.3; ctx.stroke();
-  }
-  ctx.restore();
-
-  pill(ctx, actor.x - 36, 611, 72, 28, 10, '#18132a', actor.body);
-  ctx.font = '600 15px "IBM Plex Mono", monospace';
-  ctx.textAlign = 'center'; ctx.fillStyle = actor.light; ctx.fillText(actor.name, actor.x, 630);
-  if (revealTime < 1.45 && !reduced) {
-    for (let i = 0; i < 5; i++) {
-      const direction = (i % 2 ? -1 : 1) * (i + 2);
-      ctx.globalAlpha = 1 - revealTime / 1.45;
-      star(ctx, actor.x + 12 * direction * (revealTime + .25), actor.y - 97 - (25 + i * 9) * revealTime, 9 + i % 3, i % 2 ? actor.light : actor.glove);
-    }
-    ctx.globalAlpha = 1;
-  }
+  context.globalAlpha = 1;
 }
 
-export function animateHosts(canvas, getClock) {
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let previous = -Infinity;
-  requestAnimationFrame(function draw(time) {
-    if (time - previous >= 31) {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      const clock = getClock();
-      cast.forEach((actor, index) => host(context, actor, index, time, clock, motion.matches));
-      previous = time;
-    }
+function moveLips(context, photo, mouth, amount) {
+  if (amount < .025) return;
+  const [x, y, width, angle] = mouth;
+  const opening = amount * 12;
+  const bottom = y + 41;
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  context.ellipse(0, 15, width + 10, 29, 0, 0, Math.PI * 2);
+  context.clip();
+  context.rotate(-angle);
+  context.translate(-x, -y);
+  for (let row = y; row < bottom; row += 2) {
+    const relative = (row - y) / (bottom - y);
+    const shift = (1 - relative) ** 2 * opening;
+    context.drawImage(photo, x - width - 12, row, 2 * width + 24, 2,
+      x - width - 12, row + shift, 2 * width + 24, 2.7);
+  }
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  context.moveTo(-width, 1);
+  context.quadraticCurveTo(-width * .27, -opening * .15, width, -.5);
+  context.quadraticCurveTo(width * .24, opening * 1.18, -width, 1);
+  context.fillStyle = '#32161a';
+  context.fill();
+  if (amount > .44) {
+    context.clip();
+    context.fillStyle = '#d9b9a1';
+    context.fillRect(-width * .55, 0, width * 1.1, .75 + amount * 1.75);
+  }
+  context.restore();
+}
+
+export function animateHosts(canvas, clockAtFrame, voices, onFrame) {
+  const ctx = canvas.getContext('2d');
+  const photo = new Image();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const states = portraits.map(() => ({ lean: 0, jaw: 0 }));
+  let lastFrame = -Infinity;
+  photo.src = new URL('./assets/hosts.jpg', import.meta.url);
+
+  function draw(time) {
     requestAnimationFrame(draw);
-  });
+    if (time - lastFrame < 31) return;
+    lastFrame = time;
+    const clock = clockAtFrame();
+    const active = voices.active;
+    const level = voices.level();
+    const loaded = Boolean(photo.naturalWidth);
+    onFrame(time, active);
+    if (clock && loaded) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(0, -47);
+      ctx.drawImage(photo, 0, 0);
+      portraits.forEach((host, index) => {
+        const state = states[index];
+        const speaking = active?.phase === host.role;
+        const presenting = clock.phase === host.role;
+        const inCue = clock.offset - (index === 0 ? REVEAL_MS : ASK_MS);
+        const nod = inCue >= 0 && inCue < 820 ? Math.sin(inCue / 820 * Math.PI) ** 2 : 0;
+        state.lean += ((presenting ? 1 : 0) - state.lean) * .074;
+        state.jaw += ((speaking ? level : 0) - state.jaw) * .41;
+        if (reducedMotion.matches) return;
+        const blinkPoint = (time + (index ? 1570 : 410)) % (index ? 5210 : 4530);
+        const close = blinkPoint < 160 ? Math.sin(blinkPoint / 160 * Math.PI) ** 2 : 0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(host.from, 0, host.to - host.from, photo.height);
+        ctx.clip();
+        ctx.translate(host.x + state.lean * (index ? -5 : 5), host.y + nod * 8 + state.jaw * 1.8);
+        ctx.rotate((index ? -.006 : .006) * state.lean + (index ? .009 : -.009) * nod);
+        const zoom = 1.025 + .021 * state.lean + .005 * state.jaw;
+        ctx.scale(zoom, zoom);
+        ctx.translate(-host.x, -host.y);
+        ctx.drawImage(photo, 0, 0);
+        moveLips(ctx, photo, host.mouth, state.jaw);
+        blink(ctx, host.eyes, host.skin, close);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+  }
+  requestAnimationFrame(draw);
 }

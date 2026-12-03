@@ -128,7 +128,7 @@ function newQuestion(round) {
   });
   renderDetail(question.detail);
   const dayRound = round % (86_400_000 / ROUND_MS) + 1;
-  get('round-number').textContent = `ROUND ${String(dayRound).padStart(4, '0')} UTC`;
+  get('round-number').textContent = `Round ${String(dayRound).padStart(4, '0')} UTC`;
 }
 
 function broadcastMode() { return document.body.classList.contains('broadcast-mode'); }
@@ -166,10 +166,10 @@ function renderClue() {
   const label = get('clue-label');
   const text = get('explanation');
   if (clock.phase === 'reveal') {
-    label.textContent = `THE ANSWER IS ${letters[question.choices.indexOf(question.answer)]}`;
+    label.textContent = `Answer ${letters[question.choices.indexOf(question.answer)]}`;
     text.textContent = question.explanation;
   } else {
-    label.textContent = clock.phase === 'guess' ? 'MAKE YOUR PICK' : 'THE QUESTION';
+    label.textContent = clock.phase === 'guess' ? 'Make your pick' : 'The question';
     text.textContent = clock.phase === 'guess' ? 'Choose A, B, C or D. You can also answer in chat.' : 'The ten-second timer starts after Daniel reads the question.';
   }
 }
@@ -221,7 +221,7 @@ function tick() {
   const reading = next.phase === 'ask';
   const timer = reveal ? '✓' : reading ? '–' : String(next.seconds).padStart(2, '0');
   if (get('timer').textContent !== timer) get('timer').textContent = timer;
-  const timerLabel = reveal ? 'ANSWER' : reading ? 'GET READY' : 'SECONDS LEFT';
+  const timerLabel = reveal ? 'Answer' : reading ? 'Get ready' : 'Seconds left';
   if (get('timer-label').textContent !== timerLabel) get('timer-label').textContent = timerLabel;
   board.classList.toggle('urgent', next.phase === 'guess' && next.seconds <= 5);
   const fraction = reveal ? 1 : reading ? 1 : (REVEAL_MS - next.offset) / (REVEAL_MS - ASK_MS);
